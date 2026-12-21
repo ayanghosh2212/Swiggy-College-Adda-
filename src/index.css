@@ -1,0 +1,140 @@
+@import "tailwindcss" source("./");
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+
+/* Tokens copied from the published Figma stylesheet. */
+@theme {
+  /* Lock breakpoints so the fixed mobile prototype always uses mobile layout. */
+  --breakpoint-sm: 99999px;
+  --breakpoint-md: 99999px;
+  --breakpoint-lg: 99999px;
+  --breakpoint-xl: 99999px;
+  --breakpoint-2xl: 99999px;
+
+  --font-sans: "Poppins", "Manrope", system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --font-weight-extrabold: 700;
+
+  --color-cream: #faf8f3;
+  --color-canvas: #efece5;
+  --color-ink: #171717;
+  --color-muted: #5f5a53;
+  --color-midnight: #101522;
+  --color-night: #1b2335;
+  --color-ember: #fc8019;
+  --color-rust: #a63e07;
+  --color-peach: #fff0dc;
+  --color-line: #eee9e0;
+  --color-leaf: #16704d;
+
+  --animate-enter: enter 0.24s ease-out both;
+  --animate-pop: pop 0.46s cubic-bezier(0.2, 0.8, 0.2, 1.4) both;
+  --animate-shutter: shutter 0.38s ease-out both;
+  --animate-tick: tick 0.2s ease-out both;
+  --animate-rise: rise 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-shimmer: shimmer 1.3s linear infinite;
+
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes shutter {
+    from { opacity: 0.9; }
+    to { opacity: 0; }
+  }
+  @keyframes tick {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    margin: 0;
+    min-height: 100dvh;
+    display: flex;
+    padding: 16px;
+  }
+  #root {
+    margin: auto;
+    position: relative;
+    width: 390px;
+    height: 844px;
+    flex: 0 0 390px;
+    overflow: hidden;
+    transform: translateZ(0);
+    border-radius: 24px;
+    box-shadow: 0 24px 60px #10152229, 0 0 0 1px #10152214;
+  }
+  button:not(:disabled), a, summary, select, label:has(input[type="radio"]) { cursor: pointer; }
+  button {
+    transition: transform 0.18s, filter 0.18s, background-color 0.18s, border-color 0.18s;
+  }
+  button:not(:disabled):active { transform: scale(0.975); }
+  @media (hover: hover) {
+    button:not(:disabled):hover { filter: brightness(0.97); }
+  }
+  :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid;
+    outline-offset: 2px;
+  }
+  input[type="search"]::-webkit-search-cancel-button { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+@utility type-hero {
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Image zoom shared by every photo card. */
+@utility zoom-photo {
+  @media (hover: hover) {
+    & img { transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s; }
+    &:hover img { transform: scale(1.045); }
+  }
+}
+
+dialog {
+  opacity: 0;
+  translate: 0 14px;
+  transition: opacity 0.2s, translate 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), display 0.24s allow-discrete, overlay 0.24s allow-discrete;
+}
+dialog[open] { opacity: 1; translate: 0 0; }
+@starting-style { dialog[open] { opacity: 0; translate: 0 14px; } }
+dialog::backdrop { background: #121827a8; }

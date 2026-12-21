@@ -1,6 +1,6 @@
 # Swiggy Hostel Adda
 
-A campus food ordering and community app for hostel students, built with React 19, TypeScript, Vite and Tailwind CSS 4.
+Swiggy College Adda is a campus food ordering and community app for hostel students. Students can rate the mess, pool late-night orders to split delivery fees, collect at the hostel gate, and earn streaks and rewards. It is built with React 19, TypeScript, Vite and Tailwind CSS 4.
 
 ## Run it
 

@@ -159,7 +159,7 @@ export default function Basket() {
             </span>
             <Icon name="chevron" size={17} />
           </button>
-          <section className={`${card} p-4`}><BillRows bill={bill} count={count} />{one && <Pill className="mt-3">Swiggy One trial · free delivery</Pill>}</section>
+          <section className={`${card} p-4`}><BillRows bill={bill} count={count} />{one && bill.items >= 199 && <Pill className="mt-3">Swiggy One trial · free delivery</Pill>}</section>
           <fieldset className={`${card} p-4 text-sm`}>
             <legend className="float-left mb-1 w-full font-bold">Pay on delivery</legend>
             <div className="clear-both">

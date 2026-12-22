@@ -1,7 +1,7 @@
 export const PERKS = [
-  { name: "Free Pool Delivery Pass", text: "Free delivery on your next 3 pooled orders.", cost: 1500, icon: "bike" },
-  { name: "₹50 Off Biryani Blues", text: "Valid on Adda Call orders above ₹120.", cost: 5000, icon: "utensils" },
-  { name: "Swiggy One Hostel Trial (7 Days)", text: "Unlimited free delivery & 30% extra off.", cost: 250, icon: "gift" },
+  { name: "Free Pool Delivery Pass", text: "Free delivery on 1 pooled order.", cost: 3000, icon: "bike" },
+  { name: "₹25 Off Biryani Blues", text: "Valid on Biryani Blues Adda Call (₹139+).", cost: 7500, icon: "utensils" },
+  { name: "Swiggy One Hostel Trial (3 Days)", text: "Free delivery & 10% off (max ₹30) above ₹199.", cost: 5000, icon: "gift" },
 ];
 export const PERK = { poolPass: 0, biryani: 1, one: 2 } as const;
 

@@ -5,7 +5,7 @@ import { Photo } from "../components/Photo";
 import { ActionBar, Screen } from "../components/Screen";
 import { card, Chips, Count, eyebrow, IconButton, Modal, muted, outline, Pill, primary, Stars } from "../components/ui";
 import { BITES, STORIES, type Bite } from "../data/campus";
-import { today, useAdda } from "../state/store";
+import { earn, today, useAdda } from "../state/store";
 
 /** Param is "mine" for the My Bites tab, or "posted" / "posted-streak" right after a post. */
 export function SnapFeed({ param }: { param: string }) {
@@ -73,7 +73,7 @@ export function SnapFeed({ param }: { param: string }) {
       </Modal>
       <Modal open={param.startsWith("posted")} onClose={closePosted} heading="Snap posted!">
         <span className="mx-auto my-2 grid size-16 animate-pop place-items-center rounded-full bg-[#c5efd1] text-[#175332]"><Icon name="check" size={36} /></span>
-        <p className={`${muted} mt-1 mb-3`}>{param === "posted-streak" ? "Your bite is live in My Bites and today counted toward your streak." : "Your bite is saved in My Bites. A streak counts at most once per day."}</p>
+        <p className={`${muted} mt-1 mb-3`}>{param === "posted-streak" ? "Your bite is live in My Bites and today counted toward your streak (+5 XP)." : "Your bite is saved in My Bites. A streak counts at most once per day."}</p>
         <button className={`${primary} w-full`} onClick={closePosted}>See My Bites</button>
       </Modal>
     </Screen>
@@ -157,11 +157,14 @@ export function Camera() {
     const bite: Bite = { id: crypto.randomUUID?.() ?? String(Date.now()), author: "Aarav", avatar: 0, photo, meal, stars, caption: caption.trim(), fire: 0, time: "Just now", mine: true };
     setPosting(true);
     timer.current = setTimeout(() => {
-      set((p) => ({
-        ...p, bites: [bite, ...p.bites].slice(0, 16),
-        snapStreak: counts ? (p.lastSnapDay === 0 || day - p.lastSnapDay === 1 ? p.snapStreak + 1 : 1) : p.snapStreak,
-        lastSnapDay: counts ? day : p.lastSnapDay,
-      }));
+      set((p) => {
+        const next = {
+          ...p, bites: [bite, ...p.bites].slice(0, 16),
+          snapStreak: counts ? (p.lastSnapDay === 0 || day - p.lastSnapDay === 1 ? p.snapStreak + 1 : 1) : p.snapStreak,
+          lastSnapDay: counts ? day : p.lastSnapDay,
+        };
+        return counts ? earn(next, "Daily Streak Bonus", 0, 5) : next;
+      });
       nav.replace(counts ? "snap/posted-streak" : "snap/posted");
     }, 520);
   };

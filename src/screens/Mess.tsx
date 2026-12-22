@@ -5,7 +5,7 @@ import { Photo } from "../components/Photo";
 import { ActionBar, Screen } from "../components/Screen";
 import { Banner, card, Chips, Count, Heading, Modal, muted, Pill, primary, Progress, Stars, title } from "../components/ui";
 import { DAYS, MEALS } from "../data/campus";
-import { earn, notify, useAdda, weekKey } from "../state/store";
+import { notify, useAdda, weekKey } from "../state/store";
 
 const WEEKS = ["This Week", "Last Week", "Overall"] as const;
 const same = (a: object, b: object) => JSON.stringify(a) === JSON.stringify(b);
@@ -33,7 +33,7 @@ export function MessPoll({ last }: { last: boolean }) {
         submittedRatings: { ...p.submittedRatings, [week]: ratings },
         submittedFeedback: { ...p.submittedFeedback, [week]: feedback },
       };
-      return notify(voted ? next : earn(next, "Mess Poll Submission", 10, 25),
+      return notify(next,
         low ? "Your vote triggered an Adda Call" : "Mess vote submitted",
         low ? "A low-rated meal is now eligible for a campus pool." : "Your weekly ratings are saved.", low ? "adda" : "recap");
     });
@@ -45,7 +45,7 @@ export function MessPoll({ last }: { last: boolean }) {
   return (
     <Screen title="Mess Poll" footer={viewOnly
       ? <ActionBar label="View Weekly Recap" onClick={() => nav.go(recap)} />
-      : <ActionBar label={voted ? "Save Rating Updates" : "Submit Vote"} onClick={submit} disabled={!rated || !dirty} note={voted ? "Your weekly reward has already been earned." : "Earn 25 XP & 10 Adda Coins"} />}>
+      : <ActionBar label={voted ? "Save Rating Updates" : "Submit Vote"} onClick={submit} disabled={!rated || !dirty} note={voted ? "Your ratings are saved for this week." : "Help Hostel J pick tonight’s Adda Call"} />}>
       <div className="space-y-3">
         <Banner label="HOSTEL J MESS CHECK" heading="Mess Poll" text="Tell us how the mess was this week!" art={<Art type="mess" />} />
         <Chips label="Week" options={WEEKS} value={tab} onChange={setTab} />
@@ -80,7 +80,7 @@ export function MessPoll({ last }: { last: boolean }) {
         <p className="rounded-xl bg-[#fff0db] p-3 text-sm font-bold text-[#78360d]">Slots rated 1–2 ★ trigger Eat or Escape Adda Calls!</p>
       </div>
       <Modal open={sent} onClose={() => setSent(false)} heading="Vote submitted!">
-        <p className={`${muted} mt-1 mb-3`}>You earned 25 XP and 10 Adda Coins. Low-rated meals can now trigger an Adda Call.</p>
+        <p className={`${muted} mt-1 mb-3`}>Your weekly ratings are saved. Low-rated meals can now trigger an Adda Call.</p>
         <button className={`${primary} w-full`} onClick={() => nav.go(recap)}>See Weekly Recap</button>
       </Modal>
     </Screen>

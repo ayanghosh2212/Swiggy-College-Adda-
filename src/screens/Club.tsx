@@ -11,19 +11,26 @@ import credits from "../data/credits.json";
 import { outlet } from "../data/menu";
 import { clock, rupees, useAdda, weekKey } from "../state/store";
 
+function formatReward(coins: number, xp: number) {
+  const parts: string[] = [];
+  if (coins !== 0) parts.push(`${coins > 0 ? "+" : ""}${coins.toLocaleString("en-IN")} ${Math.abs(coins) === 1 ? "coin" : "coins"}`);
+  if (xp > 0) parts.push(`+${xp} XP`);
+  return parts.join(" · ");
+}
+
 export function Wallet() {
   const { s, nav, claim, one } = useAdda();
   const status = [
-    s.poolPassLeft ? `${s.poolPassLeft} free pool deliveries left` : "Used up",
+    s.poolPassLeft ? `${s.poolPassLeft} free pool delivery left` : "Used up",
     s.biryaniVoucher ? "Ready for your next Biryani Blues pool" : "Used on your pool order",
     one ? `Active until ${new Date(s.oneUntil).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · code SWIGGYONE` : "Trial ended",
   ];
   return (
     <Screen title="Adda Wallet" footer={<ActionBar label="Redeem & Order" onClick={() => nav.go("canteen")} />}>
       <div className="space-y-4">
-        <Banner label="CAMPUS PERKS" heading="Adda Rewards & Wallet" text="Earn coins by voting, pooling & playing with Hostel J." art={<Art type="wallet" />} />
+        <Banner label="CAMPUS PERKS" heading="Adda Rewards & Wallet" text="Coins are earned only by winning mini-games (5 coins/win, max 25/day). Daily streak gives a small XP boost." art={<Art type="wallet" />} />
         <Stats />
-        <div className={`${card} flex flex-wrap items-center justify-between gap-2 p-3 text-sm`}><Pill>Level 4 · Explorer</Pill><strong>{s.coins.toLocaleString("en-IN")} coins = ₹{(s.coins / 100).toFixed(2)}</strong></div>
+        <div className={`${card} flex flex-wrap items-center justify-between gap-2 p-3 text-sm`}><Pill>Level 2 · Explorer</Pill><strong>{s.coins.toLocaleString("en-IN")} coins = ₹{(s.coins / 100).toFixed(2)}</strong></div>
         <Heading title="Redeemable Campus Perks" />
         <div className="grid gap-4 lg:grid-cols-3">
           {PERKS.map((p, i) => {
@@ -43,7 +50,7 @@ export function Wallet() {
         </div>
         <Heading title="Recent Activity" />
         <div className={`${card} divide-y divide-line px-3`}>
-          {s.activity.map((a, i) => <div key={i} className="py-2.5 text-sm"><b>{a.name}</b><p className={muted}>{a.coins >= 0 ? "+" : ""}{a.coins} coins · +{a.xp} XP</p></div>)}
+          {s.activity.map((a, i) => <div key={i} className="py-2.5 text-sm"><b>{a.name}</b><p className={muted}>{formatReward(a.coins, a.xp)}</p></div>)}
         </div>
       </div>
     </Screen>
@@ -139,9 +146,9 @@ export function Journey() {
   const delivered = s.deliveries > 0;
   const steps: [string, boolean][] = [["Voted Mess Polls", voted], ["Triggered or joined an Adda Call", s.members > 0], ["Order pooled (5/5 locked)", s.members === 5 || delivered], ["Delivered to Hostel J Gate", delivered]];
   const tiles = [
-    ["Mess Polls Voted", `${Object.keys(s.submittedRatings[weekKey()] || {}).length}/21 voted`, voted ? "25 XP earned" : "Rate your weekly meals", "poll"],
+    ["Mess Polls Voted", `${Object.keys(s.submittedRatings[weekKey()] || {}).length}/21 voted`, voted ? "Submitted this week" : "Rate your weekly meals", "poll"],
     ["Adda Calls Joined", `${s.orders.filter((o) => o.title.includes("Campus Pool")).length} confirmed`, s.members ? outlet(s.restaurant)?.name ?? "" : "Find your midnight squad", "users"],
-    ["Coins & XP", `${s.coins} coins · ${s.xp.toLocaleString("en-IN")} XP`, "Level 4 – Campus Explorer", "coins"],
+    ["Coins & XP", `${s.coins} coins · ${s.xp.toLocaleString("en-IN")} XP`, "Level 2 – Campus Explorer", "coins"],
     ["Next Scheduled Drop", "11:30 PM", "Hostel J Gate", "clock"],
   ];
   return (
@@ -167,7 +174,7 @@ export function Profile() {
   return (
     <Screen title="Student Profile">
       <div className="space-y-4">
-        <div className={`${card} flex items-center gap-3 p-4`}><Avatar size={62} /><div><h2 className={title}>Aarav Sharma</h2><p className={muted}>Hostel J, NIT Jamshedpur</p><Pill>Level 4 · Campus Explorer</Pill></div></div>
+        <div className={`${card} flex items-center gap-3 p-4`}><Avatar size={62} /><div><h2 className={title}>Aarav Sharma</h2><p className={muted}>Hostel J, NIT Jamshedpur</p><Pill>Level 2 · Campus Explorer</Pill></div></div>
         <Stats />
         <Heading title="Achievements" />
         <button onClick={() => nav.go("success")} className={`${card} flex min-h-14 w-full items-center justify-between p-3 text-left text-sm font-extrabold`}>Weekly Campus Journey <Icon name="chevron" size={17} /></button>
@@ -201,26 +208,58 @@ export function Notifications() {
   );
 }
 
-const METRICS = ["XP", "Coins", "Participation", "Streak"] as const;
+const BOARDS = ["XP", "Inter-College"] as const;
 const RIVALS = [
-  { n: 1, name: "Aditi Kapoor", XP: 1860, Coins: 620, Participation: 12, Streak: 7 },
-  { n: 3, name: "Arjun Mehta", XP: 1485, Coins: 538, Participation: 9, Streak: 5 },
-  { n: 2, name: "Rohan Singh", XP: 1310, Coins: 502, Participation: 8, Streak: 4 },
-  { n: 4, name: "Neha Verma", XP: 980, Coins: 340, Participation: 5, Streak: 2 },
+  { n: 1, name: "Aditi Kapoor", XP: 320 },
+  { n: 3, name: "Arjun Mehta", XP: 240 },
+  { n: 2, name: "Rohan Singh", XP: 185 },
+  { n: 4, name: "Neha Verma", XP: 95 },
+];
+const COLLEGES = [
+  { id: "nitt", code: "NT", name: "NIT Trichy", XP: 14820, bg: "#e2edff", color: "#1d4587" },
+  { id: "iitkgp", code: "IK", name: "IIT Kharagpur", XP: 13640, bg: "#eae3fb", color: "#4e338a" },
+  { id: "nitjsr", code: "NJ", name: "NIT Jamshedpur (You)", XP: 12950, bg: "#ffe7d7", color: "#973b1f", mine: true },
+  { id: "bitm", code: "BM", name: "BIT Mesra", XP: 11280, bg: "#dceee2", color: "#215a3f" },
+  { id: "nitr", code: "NR", name: "NIT Rourkela", XP: 10410, bg: "#f4e9d6", color: "#78490f" },
 ];
 
 export function Leaders() {
   const { s, nav } = useAdda();
-  const [by, setBy] = useState<(typeof METRICS)[number]>("XP");
-  const board = [...RIVALS, { n: 0, name: "Aarav Sharma (You)", XP: s.xp, Coins: s.coins, Participation: s.gameWins + s.voted.length + s.orders.length, Streak: 3 }].sort((a, b) => b[by] - a[by]);
+  const [tab, setTab] = useState<(typeof BOARDS)[number]>("XP");
+  const hostel = [...RIVALS, { n: 0, name: "Aarav Sharma (You)", XP: s.xp }].sort((a, b) => b.XP - a.XP);
+  const college = COLLEGES.map((c) => (c.mine ? { ...c, XP: c.XP + Math.max(0, s.xp - 125) } : c)).sort((a, b) => b.XP - a.XP);
   return (
     <Screen title="Leaderboard" tabs width="narrow">
       <div className="space-y-4">
-        <Banner label="THE HOSTEL J ARENA" heading="Campus Leaderboard" text="The hostel’s most active foodies, voters and players." />
-        <Chips label="Rank by" options={METRICS} value={by} onChange={setBy} />
-        <ol className={`${card} divide-y divide-line px-3 text-sm`}>
-          {board.map((p, i) => <li key={p.n} className={`flex min-h-[62px] items-center gap-2 ${p.n === 0 ? "-mx-3 bg-[#fff8ef] px-3" : ""}`}><span className="w-5 font-extrabold text-rust">{i + 1}</span><Avatar n={p.n} /><strong className="flex-1">{p.name}</strong><span className="font-bold tabular-nums">{p[by].toLocaleString("en-IN")}{by === "Streak" ? " days" : ""}</span></li>)}
-        </ol>
+        <Banner
+          label={tab === "XP" ? "THE HOSTEL J ARENA" : "CAMPUS BATTLE"}
+          heading={tab === "XP" ? "XP Leaderboard" : "Inter-College Leaderboard"}
+          text={tab === "XP" ? "Top XP earners in Hostel J." : "Live total XP rankings across partner campuses."}
+        />
+        <Chips label="Leaderboard view" options={BOARDS} value={tab} onChange={setTab} />
+        {tab === "XP" ? (
+          <ol className={`${card} divide-y divide-line px-3 text-sm`}>
+            {hostel.map((p, i) => (
+              <li key={p.n} className={`flex min-h-[62px] items-center gap-2 ${p.n === 0 ? "-mx-3 bg-[#fff8ef] px-3" : ""}`}>
+                <span className="w-5 font-extrabold text-rust">{i + 1}</span>
+                <Avatar n={p.n} />
+                <strong className="flex-1">{p.name}</strong>
+                <span className="font-bold tabular-nums">{p.XP.toLocaleString("en-IN")} XP</span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <ol className={`${card} divide-y divide-line px-3 text-sm`}>
+            {college.map((c, i) => (
+              <li key={c.id} className={`flex min-h-[62px] items-center gap-2.5 ${c.mine ? "-mx-3 bg-[#fff8ef] px-3" : ""}`}>
+                <span className="w-5 font-extrabold text-rust">{i + 1}</span>
+                <span aria-hidden="true" style={{ background: c.bg, color: c.color }} className="grid size-9 shrink-0 place-items-center rounded-full text-xs font-extrabold">{c.code}</span>
+                <strong className="flex-1">{c.name}</strong>
+                <span className="font-bold tabular-nums">{c.XP.toLocaleString("en-IN")} XP</span>
+              </li>
+            ))}
+          </ol>
+        )}
         <button className={`${primary} w-full`} onClick={() => nav.go("games")}>Play and earn XP</button>
       </div>
     </Screen>

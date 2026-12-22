@@ -5,8 +5,8 @@ import { dish, outlet } from "../data/menu";
 import type { Dish } from "../data/types";
 import { useRouter, type Router } from "./router";
 
-/** Same key and field names as the first version, so saved baskets, ratings and coins carry over. */
-const KEY = "hostel-adda-v1";
+/** Bumped key so the tougher reward economy applies cleanly without old cached balances. */
+const KEY = "hostel-adda-v2";
 
 export type Drop = { hostel: string; point: string; room: string; note: string };
 export type Order = {
@@ -23,6 +23,7 @@ export type State = {
   messages: Message[];
   restaurant: string; members: number; deliveries: number; tracking: number;
   orders: Order[]; gameWins: number;
+  gameCoinDay?: number; gameCoinsToday?: number;
   activity: { name: string; coins: number; xp: number }[];
   notifications: { title: string; text: string; to: string }[];
   unread: boolean; weekend: string;
@@ -35,20 +36,20 @@ export type State = {
 export type PoolBill = { price: number; fee: number; off: number; total: number };
 
 const START: State = {
-  coins: 475, xp: 1250,
+  coins: 45, xp: 125,
   cart: {}, favorites: [], claimed: [],
   ratings: {}, feedback: {}, voted: [], submittedRatings: {}, submittedFeedback: {},
   messages: [],
   restaurant: "biryani", members: 0, deliveries: 0, tracking: 0,
   orders: [], gameWins: 0,
+  gameCoinDay: 0, gameCoinsToday: 0,
   activity: [
-    { name: "Mess Poll Submission", coins: 25, xp: 15 },
-    { name: "Batch Locked – Biryani Blues", coins: 50, xp: 50 },
-    { name: "Daily Check-In Reward", coins: 10, xp: 10 },
+    { name: "Daily Streak Bonus", coins: 0, xp: 5 },
+    { name: "Arena · Math", coins: 5, xp: 10 },
   ],
   notifications: [
-    { title: "Tonight’s Mess Poll is live", text: "Rate your meals and earn Adda Coins.", to: "mess" },
-    { title: "Your 3-day streak is alive", text: "Keep showing up for Hostel J!", to: "wallet" },
+    { title: "Tonight’s Mess Poll is live", text: "Rate your meals to trigger tonight’s Adda Call.", to: "mess" },
+    { title: "Your 3-day streak is alive", text: "Small +5 XP daily streak bonus for showing up.", to: "wallet" },
   ],
   unread: true, weekend: "",
   bites: [], fired: [], snapStreak: 12, lastSnapDay: 0,
@@ -56,7 +57,7 @@ const START: State = {
   poolPassLeft: 0, biryaniVoucher: false, oneUntil: 0, poolBill: null,
 };
 
-const WEEK = 7 * 864e5;
+const TRIAL = 3 * 864e5;
 
 function load(): State {
   try {
@@ -67,8 +68,8 @@ function load(): State {
       s.submittedFeedback = { [week]: s.feedback[week] || {}, ...s.submittedFeedback };
     }
     // Perks claimed before they had any effect start working now.
-    if (s.claimed.includes(PERK.one) && saved.oneUntil === undefined) s.oneUntil = Date.now() + WEEK;
-    if (s.claimed.includes(PERK.poolPass) && saved.poolPassLeft === undefined) s.poolPassLeft = 3;
+    if (s.claimed.includes(PERK.one) && saved.oneUntil === undefined) s.oneUntil = Date.now() + TRIAL;
+    if (s.claimed.includes(PERK.poolPass) && saved.poolPassLeft === undefined) s.poolPassLeft = 1;
     if (s.claimed.includes(PERK.biryani) && saved.biryaniVoucher === undefined) s.biryaniVoucher = true;
     s.cart = Object.fromEntries(Object.entries(s.cart).filter(([id, n]) => dish(id) && n > 0));
     return s;
@@ -88,7 +89,7 @@ export const notify = (s: State, title: string, text: string, to: string): State
 export function poolBillFor(s: State): PoolBill {
   const price = outlet(s.restaurant)?.pool?.price ?? 0;
   const fee = s.poolPassLeft > 0 ? 0 : 10;
-  const off = s.restaurant === "biryani" && s.biryaniVoucher && price >= 120 ? 50 : 0;
+  const off = s.restaurant === "biryani" && s.biryaniVoucher && price >= 139 ? 25 : 0;
   return { price, fee, off, total: price + fee - off };
 }
 
@@ -178,9 +179,9 @@ export function AddaProvider({ children }: { children: ReactNode }) {
           earn({
             ...p,
             claimed: [...p.claimed, index],
-            poolPassLeft: index === PERK.poolPass ? 3 : p.poolPassLeft,
+            poolPassLeft: index === PERK.poolPass ? 1 : p.poolPassLeft,
             biryaniVoucher: index === PERK.biryani || p.biryaniVoucher,
-            oneUntil: index === PERK.one ? Date.now() + WEEK : p.oneUntil,
+            oneUntil: index === PERK.one ? Date.now() + TRIAL : p.oneUntil,
           }, perk.name, -perk.cost, 0),
           "Campus perk claimed", perk.name, "wallet",
         ));
@@ -193,12 +194,12 @@ export function AddaProvider({ children }: { children: ReactNode }) {
         if (members < 5) return notify({ ...p, members }, "A student joined your pool", `${members}/5 students have joined.`, "pool");
         const poolBill = poolBillFor(p);
         return notify(
-          earn({
+          {
             ...p, members, tracking: 1, poolBill,
             poolPassLeft: Math.max(0, p.poolPassLeft - 1),
             biryaniVoucher: p.biryaniVoucher && !poolBill.off,
             orders: [{ title: `${name} · Campus Pool`, total: poolBill.total, at: Date.now() }, ...p.orders],
-          }, `Batch Locked – ${name}`, 50, 50),
+          },
           "Batch locked!", "5/5 students joined. Your Adda order is confirmed.", "pool",
         );
       }),

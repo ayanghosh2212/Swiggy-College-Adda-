@@ -5,6 +5,16 @@ export const PERKS = [
 ];
 export const PERK = { poolPass: 0, biryani: 1, one: 2 } as const;
 
+export type StreakMilestone = { day: number; title: string; text: string; icon: string };
+export const STREAK_MILESTONES: StreakMilestone[] = [
+  { day: 7, title: "Free Delivery", text: "1 free delivery pass added to your account.", icon: "bike" },
+  { day: 21, title: "₹21 Swiggy Cash", text: "Credited straight to your Swiggy wallet.", icon: "coins" },
+  { day: 50, title: "Arena Badge & Swiggy One Free", text: "Exclusive Arena badge + Swiggy One (30 days).", icon: "trophy" },
+  { day: 100, title: "Swiggy Merchandise & Silver Badge", text: "Official Swiggy merch kit + Silver badge.", icon: "gift" },
+  { day: 250, title: "Swiggy Hoodie & 2× Points", text: "Limited Swiggy hoodie + 2× XP & coins.", icon: "spark" },
+  { day: 365, title: "1 Free Meal / Month (1 Semester)", text: "One free campus meal every month for a semester.", icon: "utensils" },
+];
+
 export const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 // Slot ids 0–4 are fixed so ratings saved by the first version keep their meaning.

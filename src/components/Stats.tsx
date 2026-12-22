@@ -1,4 +1,4 @@
-import { useAdda } from "../state/store";
+import { streakOf, useAdda } from "../state/store";
 import { Icon } from "./Icon";
 import { Count } from "./ui";
 
@@ -6,7 +6,7 @@ export function Stats({ dark = false }: { dark?: boolean }) {
   const { s, nav } = useAdda();
   const items = [
     { icon: "coins", value: s.coins, suffix: "", label: "Adda Coins", color: "text-[#f7c45a]" },
-    { icon: "flame", value: 3, suffix: " days", label: "Streak", color: "text-[#ff9a65]" },
+    { icon: "flame", value: streakOf(s), suffix: " days", label: "Streak", color: "text-[#ff9a65]" },
     { icon: "bolt", value: s.xp, suffix: "", label: "Total XP", color: "text-[#bfb0ff]" },
   ];
   return (

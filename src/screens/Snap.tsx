@@ -4,8 +4,8 @@ import { Icon } from "../components/Icon";
 import { Photo } from "../components/Photo";
 import { ActionBar, Screen } from "../components/Screen";
 import { card, Chips, Count, eyebrow, IconButton, Modal, muted, outline, Pill, primary, Stars } from "../components/ui";
-import { BITES, STORIES, type Bite } from "../data/campus";
-import { earn, today, useAdda } from "../state/store";
+import { BITES, STORIES, STREAK_MILESTONES, type Bite } from "../data/campus";
+import { earn, streakOf, today, useAdda } from "../state/store";
 
 /** Param is "mine" for the My Bites tab, or "posted" / "posted-streak" right after a post. */
 export function SnapFeed({ param }: { param: string }) {
@@ -13,7 +13,8 @@ export function SnapFeed({ param }: { param: string }) {
   const [feed, setFeed] = useState(param ? "My Bites" : "Friends");
   const [meal, setMeal] = useState("All meals");
   const [story, setStory] = useState<Bite | null>(null);
-  const streak = s.lastSnapDay && today() - s.lastSnapDay > 1 ? 0 : s.snapStreak;
+  const streak = streakOf(s);
+  const nextMilestone = STREAK_MILESTONES.find((m) => streak < m.day);
   const list = (feed === "My Bites" ? s.bites : [...s.bites, ...BITES]).filter((b) => meal === "All meals" || b.meal === meal);
   const closePosted = () => nav.replace("snap/mine");
 
@@ -31,6 +32,14 @@ export function SnapFeed({ param }: { param: string }) {
             <div key={label}><span className="flex items-center justify-center gap-0.5 font-extrabold text-rust"><Icon name={String(icon)} size={14} />{pre}<Count value={Number(value)} />{post}</span><span className="font-medium">{label}</span></div>
           ))}
         </div>
+        <button onClick={() => nav.go("wallet")} className={`${card} flex min-h-14 w-full items-center gap-3 p-3 text-left text-sm`}>
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#fff0dc] text-rust"><Icon name="flame" size={19} fill /></span>
+          <span className="min-w-0 flex-1">
+            <strong className="block">{nextMilestone ? `Day ${nextMilestone.day}: ${nextMilestone.title}` : "All streak milestones unlocked"}</strong>
+            <span className={muted}>{nextMilestone ? `${streak}/${nextMilestone.day} days · Tap to view all milestones` : "Tap to view your rewards"}</span>
+          </span>
+          <Icon name="chevron" size={16} />
+        </button>
         <div aria-label="Campus stories" role="group" className="no-scrollbar flex gap-2 overflow-x-auto py-1">
           <button onClick={() => nav.go("camera")} className="flex min-w-[60px] flex-col items-center gap-1 rounded-xl text-center text-sm font-semibold">
             <span className="grid size-[54px] place-items-center rounded-full border border-dashed border-rust bg-[#ffedda] text-rust"><Icon name="plus" /></span>Add Snap

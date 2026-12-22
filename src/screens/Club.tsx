@@ -5,6 +5,7 @@ import { Icon } from "../components/Icon";
 import { Photo } from "../components/Photo";
 import { ActionBar, Screen } from "../components/Screen";
 import { Stats } from "../components/Stats";
+import { StreakMilestones } from "../components/StreakMilestones";
 import { Banner, card, Chips, eyebrow, Heading, IconButton, Modal, muted, outline, Pill, primary, title } from "../components/ui";
 import { CHATTER, PERK, PERKS } from "../data/campus";
 import credits from "../data/credits.json";
@@ -15,7 +16,7 @@ function formatReward(coins: number, xp: number) {
   const parts: string[] = [];
   if (coins !== 0) parts.push(`${coins > 0 ? "+" : ""}${coins.toLocaleString("en-IN")} ${Math.abs(coins) === 1 ? "coin" : "coins"}`);
   if (xp > 0) parts.push(`+${xp} XP`);
-  return parts.join(" · ");
+  return parts.length ? parts.join(" · ") : "Milestone unlocked";
 }
 
 export function Wallet() {
@@ -25,12 +26,21 @@ export function Wallet() {
     s.biryaniVoucher ? "Ready for your next Biryani Blues pool" : "Used on your pool order",
     one ? `Active until ${new Date(s.oneUntil).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · code SWIGGYONE` : "Trial ended",
   ];
+  const cash = s.swiggyCash ?? 0;
+  const boost = s.claimedStreaks?.includes(250);
   return (
     <Screen title="Adda Wallet" footer={<ActionBar label="Redeem & Order" onClick={() => nav.go("canteen")} />}>
       <div className="space-y-4">
         <Banner label="CAMPUS PERKS" heading="Adda Rewards & Wallet" text="Coins are earned only by winning mini-games (5 coins/win, max 25/day). Daily streak gives a small XP boost." art={<Art type="wallet" />} />
         <Stats />
-        <div className={`${card} flex flex-wrap items-center justify-between gap-2 p-3 text-sm`}><Pill>Level 2 · Explorer</Pill><strong>{s.coins.toLocaleString("en-IN")} coins = ₹{(s.coins / 100).toFixed(2)}</strong></div>
+        <div className={`${card} flex flex-wrap items-center justify-between gap-2 p-3 text-sm`}>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Pill>Level 2 · Explorer</Pill>
+            {boost && <Pill className="bg-[#dff4e7]! text-leaf!">2× Points</Pill>}
+          </div>
+          <strong>{s.coins.toLocaleString("en-IN")} coins = ₹{(s.coins / 100).toFixed(2)}{cash > 0 ? ` · ₹${cash} Swiggy Cash` : ""}</strong>
+        </div>
+        <StreakMilestones />
         <Heading title="Redeemable Campus Perks" />
         <div className="grid gap-4 lg:grid-cols-3">
           {PERKS.map((p, i) => {
@@ -171,10 +181,16 @@ export function Journey() {
 
 export function Profile() {
   const { s, nav } = useAdda();
+  const claimed = s.claimedStreaks ?? [];
+  const badges = [
+    claimed.includes(50) && "Arena Badge",
+    claimed.includes(100) && "Silver Badge",
+    claimed.includes(250) && "2× Points",
+  ].filter(Boolean) as string[];
   return (
     <Screen title="Student Profile">
       <div className="space-y-4">
-        <div className={`${card} flex items-center gap-3 p-4`}><Avatar size={62} /><div><h2 className={title}>Aarav Sharma</h2><p className={muted}>Hostel J, NIT Jamshedpur</p><Pill>Level 2 · Campus Explorer</Pill></div></div>
+        <div className={`${card} flex items-center gap-3 p-4`}><Avatar size={62} /><div><h2 className={title}>Aarav Sharma</h2><p className={muted}>Hostel J, NIT Jamshedpur</p><div className="mt-1 flex flex-wrap gap-1"><Pill>Level 2 · Campus Explorer</Pill>{badges.map((b) => <Pill key={b} className="bg-[#dff4e7]! text-leaf!">{b}</Pill>)}</div></div></div>
         <Stats />
         <Heading title="Achievements" />
         <button onClick={() => nav.go("success")} className={`${card} flex min-h-14 w-full items-center justify-between p-3 text-left text-sm font-extrabold`}>Weekly Campus Journey <Icon name="chevron" size={17} /></button>

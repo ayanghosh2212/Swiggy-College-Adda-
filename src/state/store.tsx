@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { PERK, PERKS, type Bite, type Message } from "../data/campus";
+import { PERK, PERKS, STREAK_MILESTONES, type Bite, type Message } from "../data/campus";
 import { billFor, type Bill } from "../data/coupons";
 import { dish, outlet } from "../data/menu";
 import type { Dish } from "../data/types";
@@ -24,6 +24,7 @@ export type State = {
   restaurant: string; members: number; deliveries: number; tracking: number;
   orders: Order[]; gameWins: number;
   gameCoinDay?: number; gameCoinsToday?: number;
+  claimedStreaks?: number[]; swiggyCash?: number;
   activity: { name: string; coins: number; xp: number }[];
   notifications: { title: string; text: string; to: string }[];
   unread: boolean; weekend: string;
@@ -43,13 +44,14 @@ const START: State = {
   restaurant: "biryani", members: 0, deliveries: 0, tracking: 0,
   orders: [], gameWins: 0,
   gameCoinDay: 0, gameCoinsToday: 0,
+  claimedStreaks: [], swiggyCash: 0,
   activity: [
     { name: "Daily Streak Bonus", coins: 0, xp: 5 },
     { name: "Arena · Math", coins: 5, xp: 10 },
   ],
   notifications: [
     { title: "Tonight’s Mess Poll is live", text: "Rate your meals to trigger tonight’s Adda Call.", to: "mess" },
-    { title: "Your 3-day streak is alive", text: "Small +5 XP daily streak bonus for showing up.", to: "wallet" },
+    { title: "Your 12-day streak is alive", text: "Day 7 Free Delivery unlocked! Next: Day 21.", to: "wallet" },
   ],
   unread: true, weekend: "",
   bites: [], fired: [], snapStreak: 12, lastSnapDay: 0,
@@ -78,9 +80,13 @@ function load(): State {
   }
 }
 
-export const earn = (s: State, name: string, coins: number, xp: number): State => ({
-  ...s, coins: s.coins + coins, xp: s.xp + xp, activity: [{ name, coins, xp }, ...s.activity],
-});
+export const earn = (s: State, name: string, coins: number, xp: number): State => {
+  const mult = s.claimedStreaks?.includes(250) ? 2 : 1;
+  const c = coins > 0 ? coins * mult : coins;
+  const x = xp > 0 ? xp * mult : xp;
+  return { ...s, coins: s.coins + c, xp: s.xp + x, activity: [{ name, coins: c, xp: x }, ...s.activity] };
+};
+export const streakOf = (s: State) => (s.lastSnapDay && today() - s.lastSnapDay > 1 ? 0 : s.snapStreak);
 export const notify = (s: State, title: string, text: string, to: string): State => ({
   ...s, unread: true, notifications: [{ title, text, to }, ...s.notifications],
 });
@@ -106,6 +112,7 @@ type Adda = {
   add: (id: string, by: number) => void;
   toggleFavorite: (id: string) => void;
   claim: (index: number) => void;
+  claimStreak: (day: number) => void;
   joinPool: () => void;
   openDish: (id: string) => void;
   dishId: string;
@@ -186,6 +193,24 @@ export function AddaProvider({ children }: { children: ReactNode }) {
           "Campus perk claimed", perk.name, "wallet",
         ));
         toast("Perk claimed and added to your wallet");
+      },
+      claimStreak: (day) => {
+        const milestone = STREAK_MILESTONES.find((m) => m.day === day);
+        const claimed = s.claimedStreaks ?? [];
+        if (!milestone || streakOf(s) < day || claimed.includes(day)) return;
+        set((p) => {
+          const nextClaimed = [...(p.claimedStreaks ?? []), day];
+          const next: State = {
+            ...p,
+            claimedStreaks: nextClaimed,
+            poolPassLeft: day === 7 ? p.poolPassLeft + 1 : p.poolPassLeft,
+            swiggyCash: day === 21 ? (p.swiggyCash ?? 0) + 21 : (p.swiggyCash ?? 0),
+            oneUntil: day === 50 ? Math.max(p.oneUntil, Date.now()) + 30 * 864e5 : p.oneUntil,
+            activity: [{ name: `Day ${day} Streak · ${milestone.title}`, coins: 0, xp: 0 }, ...p.activity],
+          };
+          return notify(next, `Day ${day} milestone claimed`, milestone.title, "wallet");
+        });
+        toast(`Day ${day}: ${milestone.title} claimed`);
       },
       joinPool: () => set((p) => {
         if (p.members >= 5) return p;

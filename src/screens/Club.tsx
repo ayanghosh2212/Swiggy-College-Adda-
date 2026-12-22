@@ -224,7 +224,7 @@ export function Notifications() {
   );
 }
 
-const BOARDS = ["XP", "Inter-College"] as const;
+const BOARDS = ["College", "Inter-College"] as const;
 const RIVALS = [
   { n: 1, name: "Aditi Kapoor", XP: 320 },
   { n: 3, name: "Arjun Mehta", XP: 240 },
@@ -241,19 +241,19 @@ const COLLEGES = [
 
 export function Leaders() {
   const { s, nav } = useAdda();
-  const [tab, setTab] = useState<(typeof BOARDS)[number]>("XP");
+  const [tab, setTab] = useState<(typeof BOARDS)[number]>("College");
   const hostel = [...RIVALS, { n: 0, name: "Aarav Sharma (You)", XP: s.xp }].sort((a, b) => b.XP - a.XP);
   const college = COLLEGES.map((c) => (c.mine ? { ...c, XP: c.XP + Math.max(0, s.xp - 125) } : c)).sort((a, b) => b.XP - a.XP);
   return (
     <Screen title="Leaderboard" tabs width="narrow">
       <div className="space-y-4">
         <Banner
-          label={tab === "XP" ? "THE HOSTEL J ARENA" : "CAMPUS BATTLE"}
-          heading={tab === "XP" ? "XP Leaderboard" : "Inter-College Leaderboard"}
-          text={tab === "XP" ? "Top XP earners in Hostel J." : "Live total XP rankings across partner campuses."}
+          label={tab === "College" ? "NIT JAMSHEDPUR" : "CAMPUS BATTLE"}
+          heading={tab === "College" ? "College Leaderboard" : "Inter-College Leaderboard"}
+          text={tab === "College" ? "Top XP earners at NIT Jamshedpur." : "Live total XP rankings across partner campuses."}
         />
         <Chips label="Leaderboard view" options={BOARDS} value={tab} onChange={setTab} />
-        {tab === "XP" ? (
+        {tab === "College" ? (
           <ol className={`${card} divide-y divide-line px-3 text-sm`}>
             {hostel.map((p, i) => (
               <li key={p.n} className={`flex min-h-[62px] items-center gap-2 ${p.n === 0 ? "-mx-3 bg-[#fff8ef] px-3" : ""}`}>
